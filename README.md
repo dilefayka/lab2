@@ -4,7 +4,7 @@ PostgreSQL `billing` → Debezium (unwrap SMT) → Kafka → **Python-ленде
 → **scd-builder** (Trino `MERGE` → Iceberg `silver.*_hist`, SCD2 + SCD1) → Trino: запросы «на дату».
 Каталог Iceberg — Lakekeeper, файлы — SeaweedFS (S3).
 
-- Отчёт: [отчет.md](отчет.md)
+- Отчёт: [report.md](report.md)
 - Схема: [architecture.drawio](architecture.drawio) ([PNG](architecture.png))
 
 ## Запуск
