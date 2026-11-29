@@ -1,0 +1,1 @@
+{"name":"energo-billing-cdc","connector":{"state":"RUNNING","worker_id":"172.22.0.7:8083"},"tasks":[{"id":0,"state":"RUNNING","worker_id":"172.22.0.7:8083"}],"type":"source"}

@@ -1,0 +1,8 @@
+__consumer_offsets
+__debezium-heartbeat.energo
+energo.billing.personal_accounts
+energo.billing.service_requests
+energo.billing.subscribers
+energo_connect_configs
+energo_connect_offsets
+energo_connect_status

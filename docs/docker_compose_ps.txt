@@ -1,0 +1,14 @@
+NAME                           IMAGE                                  COMMAND                  SERVICE              CREATED         STATUS                      PORTS
+lab2-v1-bootstrap-1            quay.io/debezium/connect:2.7.3.Final   "bash /cdc/bootstrap…"   bootstrap            5 minutes ago   Exited (0) 55 seconds ago   
+lab2-v1-catalog-db-1           postgres:16-alpine                     "docker-entrypoint.s…"   catalog-db           5 minutes ago   Up 5 minutes (healthy)      5432/tcp
+lab2-v1-kafka-1                apache/kafka:3.8.0                     "/__cacert_entrypoin…"   kafka                5 minutes ago   Up 5 minutes (healthy)      0.0.0.0:9095->9095/tcp, [::]:9095->9095/tcp
+lab2-v1-kafka-connect-1        quay.io/debezium/connect:2.7.3.Final   "/docker-entrypoint.…"   kafka-connect        5 minutes ago   Up 5 minutes (healthy)      0.0.0.0:8084->8083/tcp, [::]:8084->8083/tcp
+lab2-v1-kafka-ui-1             provectuslabs/kafka-ui:v0.7.2          "/bin/sh -c 'java --…"   kafka-ui             5 minutes ago   Up 4 minutes                0.0.0.0:8095->8080/tcp, [::]:8095->8080/tcp
+lab2-v1-lakekeeper-1           quay.io/lakekeeper/catalog:v0.9.5      "/home/nonroot/lakek…"   lakekeeper           5 minutes ago   Up 5 minutes (healthy)      0.0.0.0:8182->8181/tcp, [::]:8182->8181/tcp
+lab2-v1-lakekeeper-migrate-1   quay.io/lakekeeper/catalog:v0.9.5      "/home/nonroot/lakek…"   lakekeeper-migrate   5 minutes ago   Exited (0) 59 seconds ago   
+lab2-v1-lander-1               lab2-v1-pipeline:latest                "python lander.py"       lander               5 minutes ago   Up 54 seconds               
+lab2-v1-pg-billing-1           postgres:16-alpine                     "docker-entrypoint.s…"   pg-billing           5 minutes ago   Up 5 minutes (healthy)      0.0.0.0:5452->5432/tcp, [::]:5452->5432/tcp
+lab2-v1-s3-bucket-1            chrislusf/seaweedfs:3.80               "sh -c 'sleep 3 && e…"   s3-bucket            5 minutes ago   Exited (0) 55 seconds ago   
+lab2-v1-scd-builder-1          lab2-v1-pipeline:latest                "python scd_builder.…"   scd-builder          5 minutes ago   Up 4 minutes                
+lab2-v1-seaweedfs-1            chrislusf/seaweedfs:3.80               "/entrypoint.sh serv…"   seaweedfs            5 minutes ago   Up 5 minutes (healthy)      0.0.0.0:8334->8333/tcp, [::]:8334->8333/tcp, 0.0.0.0:8889->8888/tcp, [::]:8889->8888/tcp
+lab2-v1-trino-1                trinodb/trino:476                      "/usr/lib/trino/bin/…"   trino                5 minutes ago   Up 4 minutes (healthy)      0.0.0.0:8090->8080/tcp, [::]:8090->8080/tcp

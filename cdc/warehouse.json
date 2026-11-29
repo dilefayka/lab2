@@ -1,0 +1,19 @@
+{
+  "warehouse-name": "energo_wh",
+  "storage-profile": {
+    "type": "s3",
+    "bucket": "energo-lake",
+    "key-prefix": "iceberg",
+    "endpoint": "http://seaweedfs:8333",
+    "region": "us-east-1",
+    "path-style-access": true,
+    "flavor": "s3-compat",
+    "sts-enabled": false
+  },
+  "storage-credential": {
+    "type": "s3",
+    "credential-type": "access-key",
+    "aws-access-key-id": "energo_s3",
+    "aws-secret-access-key": "energo_s3_secret"
+  }
+}

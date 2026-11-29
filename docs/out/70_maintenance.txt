@@ -1,0 +1,28 @@
+ files_before 
+--------------
+           14 
+(1 row)
+ALTER TABLE EXECUTE
+ rows 
+------
+(0 rows)
+ALTER TABLE EXECUTE
+ rows 
+------
+(0 rows)
+ALTER TABLE EXECUTE
+ rows 
+------
+(0 rows)
+ALTER TABLE EXECUTE
+ rows 
+------
+(0 rows)
+ALTER TABLE EXECUTE
+ rows 
+------
+(0 rows)
+ files_after 
+-------------
+           3 
+(1 row)

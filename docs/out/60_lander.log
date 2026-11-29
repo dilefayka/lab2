@@ -1,0 +1,12 @@
+[lander] create bronze.cdc_log
+[lander] subscribed ^energo\.billing\..*, batch ≤500 ev / 10.0s
+[lander] batch 1795880708309379: 14 events {'subscribers': 5, 'personal_accounts': 5, 'service_requests': 4} → bronze.cdc_log, offsets committed
+/usr/local/lib/python3.12/site-packages/pyiceberg/avro/decoder.py:185: UserWarning: Falling back to pure Python Avro decoder, missing Cython implementation
+  warnings.warn("Falling back to pure Python Avro decoder, missing Cython implementation")
+[lander] batch 1795880769474724: 8 events {'personal_accounts': 2, 'subscribers': 2, 'service_requests': 4} → bronze.cdc_log, offsets committed
+[lander] batch 1795880813738670: 6 events {'service_requests': 2, 'personal_accounts': 1, 'subscribers': 3} → bronze.cdc_log, offsets committed
+[lander] batch 1795880858990744: 6 events {'personal_accounts': 4, 'service_requests': 2} → bronze.cdc_log, offsets committed
+[lander] subscribed ^energo\.billing\..*, batch ≤500 ev / 10.0s
+/usr/local/lib/python3.12/site-packages/pyiceberg/avro/decoder.py:185: UserWarning: Falling back to pure Python Avro decoder, missing Cython implementation
+  warnings.warn("Falling back to pure Python Avro decoder, missing Cython implementation")
+[lander] batch 1795880938733116: 34 events {'service_requests': 12, 'subscribers': 10, 'personal_accounts': 12} → bronze.cdc_log, offsets committed

@@ -1,0 +1,11 @@
+NAME                      CPU %     MEM USAGE / LIMIT
+lab2-v1-scd-builder-1     0.00%     21.15MiB / 256MiB
+lab2-v1-lander-1          0.28%     92.68MiB / 512MiB
+lab2-v1-trino-1           57.77%    1.52GiB / 1.758GiB
+lab2-v1-lakekeeper-1      0.00%     10MiB / 11.67GiB
+lab2-v1-kafka-connect-1   1.41%     405.2MiB / 11.67GiB
+lab2-v1-kafka-ui-1        0.08%     223.1MiB / 11.67GiB
+lab2-v1-pg-billing-1      0.11%     34.24MiB / 11.67GiB
+lab2-v1-catalog-db-1      0.21%     136.6MiB / 11.67GiB
+lab2-v1-seaweedfs-1       0.08%     110.2MiB / 11.67GiB
+lab2-v1-kafka-1           72.51%    408.5MiB / 11.67GiB

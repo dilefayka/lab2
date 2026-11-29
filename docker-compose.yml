@@ -1,0 +1,212 @@
+name: lab2-v1
+
+# Практическая №2, вариант 1 — история справочников энергосбыта «ЛучЭнерго».
+# PostgreSQL (billing) → Debezium (unwrap SMT) → Kafka → Python-лендер (микробатч, append)
+#   → Iceberg bronze.cdc_log → Trino MERGE (SCD2 + SCD1) → Iceberg silver.*_hist
+# Каталог Iceberg — Lakekeeper (REST), файлы — SeaweedFS (S3 API), доступ аналитиков — Trino.
+
+x-s3: &s3-env
+  S3_ENDPOINT: http://seaweedfs:8333
+  S3_KEY: energo_s3
+  S3_SECRET: energo_s3_secret
+  ICEBERG_REST_URI: http://lakekeeper:8181/catalog
+  ICEBERG_WAREHOUSE: energo_wh
+
+services:
+  # ================= ИСТОЧНИК =================
+  pg-billing:
+    image: postgres:16-alpine
+    command: >
+      postgres -c wal_level=logical -c max_replication_slots=3 -c max_wal_senders=3
+               -c max_slot_wal_keep_size=512MB
+    environment:
+      POSTGRES_USER: billing_app
+      POSTGRES_PASSWORD: billing_app_pwd
+      POSTGRES_DB: billing
+    ports: ["5452:5432"]
+    volumes:
+      - ./source/00_init.sql:/docker-entrypoint-initdb.d/00_init.sql:ro
+      - ./source:/changes:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "billing_app", "-d", "billing"]
+      interval: 5s
+      retries: 20
+
+  # ================= ТРАНСПОРТ =================
+  kafka:
+    image: apache/kafka:3.8.0
+    ports: ["9095:9095"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:9095
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:9095
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: "-Xmx400m -Xms200m"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      retries: 20
+
+  # ================= CDC =================
+  kafka-connect:
+    image: quay.io/debezium/connect:2.7.3.Final
+    depends_on:
+      kafka: { condition: service_healthy }
+      pg-billing: { condition: service_healthy }
+    ports: ["8084:8083"]
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: energo-connect
+      CONFIG_STORAGE_TOPIC: energo_connect_configs
+      OFFSET_STORAGE_TOPIC: energo_connect_offsets
+      STATUS_STORAGE_TOPIC: energo_connect_status
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      HEAP_OPTS: "-Xmx450m -Xms200m"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8083/ >/dev/null"]
+      interval: 10s
+      retries: 30
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    depends_on:
+      kafka: { condition: service_healthy }
+    ports: ["8095:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: energo
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME: debezium
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS: http://kafka-connect:8083
+      JAVA_OPTS: "-Xmx200m"
+
+  # ================= ХРАНЕНИЕ (S3) =================
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.80
+    command: >
+      server -dir=/data -ip=seaweedfs -ip.bind=0.0.0.0
+      -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+      -master.volumeSizeLimitMB=128 -volume.max=0
+    ports: ["8334:8333", "8889:8888"]
+    volumes:
+      - ./storage/s3.json:/etc/seaweedfs/s3.json:ro
+      - energo-s3:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:9333/cluster/status >/dev/null"]
+      interval: 5s
+      retries: 30
+
+  s3-bucket:
+    image: chrislusf/seaweedfs:3.80
+    depends_on:
+      seaweedfs: { condition: service_healthy }
+    entrypoint: >
+      sh -c "sleep 3 && echo 's3.bucket.create -name energo-lake' | weed shell -master=seaweedfs:9333"
+    restart: "no"
+
+  # ================= КАТАЛОГ ICEBERG =================
+  catalog-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lk
+      POSTGRES_PASSWORD: lk_pwd
+      POSTGRES_DB: lakekeeper
+    volumes:
+      - energo-catalog:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lk", "-d", "lakekeeper"]
+      interval: 5s
+      retries: 20
+
+  lakekeeper-migrate:
+    image: &lk quay.io/lakekeeper/catalog:v0.9.5
+    command: ["migrate"]
+    environment: &lk-env
+      LAKEKEEPER__PG_ENCRYPTION_KEY: "lab2-v1-energo-demo-key"
+      LAKEKEEPER__PG_DATABASE_URL_READ: postgresql://lk:lk_pwd@catalog-db:5432/lakekeeper
+      LAKEKEEPER__PG_DATABASE_URL_WRITE: postgresql://lk:lk_pwd@catalog-db:5432/lakekeeper
+      LAKEKEEPER__BASE_URI: http://lakekeeper:8181
+      LAKEKEEPER__AUTHZ_BACKEND: allowall
+    depends_on:
+      catalog-db: { condition: service_healthy }
+    restart: "no"
+
+  lakekeeper:
+    image: *lk
+    command: ["serve"]
+    environment: *lk-env
+    depends_on:
+      lakekeeper-migrate: { condition: service_completed_successfully }
+    ports: ["8182:8181"]
+    healthcheck:
+      test: ["CMD", "/home/nonroot/lakekeeper", "healthcheck"]
+      interval: 5s
+      retries: 30
+
+  # ================= ИНИЦИАЛИЗАЦИЯ =================
+  bootstrap:
+    image: quay.io/debezium/connect:2.7.3.Final     # только ради bash+curl, образ уже есть
+    depends_on:
+      lakekeeper: { condition: service_healthy }
+      s3-bucket: { condition: service_completed_successfully }
+      kafka-connect: { condition: service_healthy }
+    entrypoint: ["bash", "/cdc/bootstrap.sh"]
+    volumes:
+      - ./cdc:/cdc:ro
+    restart: "no"
+
+  # ================= ОБРАБОТКА =================
+  lander:
+    build: { context: ., dockerfile: lander/Dockerfile }
+    image: lab2-v1-pipeline:latest
+    command: ["python", "lander.py"]
+    depends_on:
+      bootstrap: { condition: service_completed_successfully }
+    environment:
+      <<: *s3-env
+      KAFKA_BOOTSTRAP: kafka:9092
+      BATCH_MAX_EVENTS: "${BATCH_MAX_EVENTS:-500}"
+      BATCH_MAX_SECONDS: "${BATCH_MAX_SECONDS:-10}"
+    restart: unless-stopped
+    mem_limit: 512m
+
+  scd-builder:
+    image: lab2-v1-pipeline:latest
+    command: ["python", "scd_builder.py"]
+    depends_on:
+      lander: { condition: service_started }
+      trino: { condition: service_healthy }
+    environment:
+      TRINO_HOST: trino
+      SCD_INTERVAL: "${SCD_INTERVAL:-20}"
+    restart: unless-stopped
+    mem_limit: 256m
+
+  # ================= ДОСТУП =================
+  trino:
+    image: trinodb/trino:476
+    depends_on:
+      bootstrap: { condition: service_completed_successfully }
+    ports: ["8090:8080"]
+    volumes:
+      - ./trino/config.properties:/etc/trino/config.properties:ro
+      - ./trino/jvm.config:/etc/trino/jvm.config:ro
+      - ./trino/catalog:/etc/trino/catalog:ro
+      - ./sql:/sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "trino --execute 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      retries: 30
+    mem_limit: 1800m
+
+volumes:
+  energo-s3:
+  energo-catalog:

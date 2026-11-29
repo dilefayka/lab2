@@ -1,0 +1,15 @@
+[scd] ready, interval 20.0s
+[scd] subscriber_hist: batches (0, 1795880708309379] → scd2 rows=5, scd1 rows=0
+[scd] account_hist: batches (0, 1795880708309379] → scd2 rows=5, scd1 rows=0
+[scd] request_hist: batches (0, 1795880708309379] → scd2 rows=4, scd1 rows=0
+[scd] subscriber_hist: batches (1795880708309379, 1795880769474724] → scd2 rows=2, scd1 rows=1
+[scd] account_hist: batches (1795880708309379, 1795880769474724] → scd2 rows=4, scd1 rows=0
+[scd] request_hist: batches (1795880708309379, 1795880769474724] → scd2 rows=5, scd1 rows=0
+[scd] subscriber_hist: batches (1795880769474724, 1795880813738670] → scd2 rows=3, scd1 rows=0
+[scd] account_hist: batches (1795880769474724, 1795880813738670] → scd2 rows=2, scd1 rows=0
+[scd] request_hist: batches (1795880769474724, 1795880813738670] → scd2 rows=4, scd1 rows=0
+[scd] account_hist: batches (1795880813738670, 1795880858990744] → scd2 rows=6, scd1 rows=2
+[scd] request_hist: batches (1795880813738670, 1795880858990744] → scd2 rows=2, scd1 rows=0
+[scd] subscriber_hist: batches (1795880813738670, 1795880938733116] → scd2 rows=0, scd1 rows=0
+[scd] account_hist: batches (1795880858990744, 1795880938733116] → scd2 rows=0, scd1 rows=0
+[scd] request_hist: batches (1795880858990744, 1795880938733116] → scd2 rows=0, scd1 rows=0

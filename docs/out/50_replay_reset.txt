@@ -1,0 +1,2 @@
+
+GROUP                          TOPIC                          PARTITION  NEW-OFFSET     energo-lander                  energo.billing.personal_accounts 0          0              energo-lander                  energo.billing.service_requests 0          0              energo-lander                  energo.billing.subscribers     0          0              

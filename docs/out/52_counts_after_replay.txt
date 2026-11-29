@@ -1,0 +1,6 @@
+        t        | _col1 
+-----------------+-------
+ subscriber_hist |     8 
+ account_hist    |    11 
+ request_hist    |    10 
+(3 rows)

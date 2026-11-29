@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "energo",
+      "credentials": [{ "accessKey": "energo_s3", "secretKey": "energo_s3_secret" }],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    }
+  ]
+}

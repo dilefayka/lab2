@@ -1,0 +1,11 @@
+NAMES                     IMAGE                                  STATUS                   PORTS
+lab2-v1-scd-builder-1     lab2-v1-pipeline:latest                Up 4 minutes             
+lab2-v1-lander-1          lab2-v1-pipeline:latest                Up 54 seconds            
+lab2-v1-trino-1           trinodb/trino:476                      Up 4 minutes (healthy)   0.0.0.0:8090->8080/tcp, [::]:8090->8080/tcp
+lab2-v1-lakekeeper-1      quay.io/lakekeeper/catalog:v0.9.5      Up 5 minutes (healthy)   0.0.0.0:8182->8181/tcp, [::]:8182->8181/tcp
+lab2-v1-kafka-connect-1   quay.io/debezium/connect:2.7.3.Final   Up 5 minutes (healthy)   0.0.0.0:8084->8083/tcp, [::]:8084->8083/tcp
+lab2-v1-kafka-ui-1        provectuslabs/kafka-ui:v0.7.2          Up 4 minutes             0.0.0.0:8095->8080/tcp, [::]:8095->8080/tcp
+lab2-v1-pg-billing-1      postgres:16-alpine                     Up 5 minutes (healthy)   0.0.0.0:5452->5432/tcp, [::]:5452->5432/tcp
+lab2-v1-catalog-db-1      postgres:16-alpine                     Up 5 minutes (healthy)   5432/tcp
+lab2-v1-seaweedfs-1       chrislusf/seaweedfs:3.80               Up 5 minutes (healthy)   0.0.0.0:8334->8333/tcp, [::]:8334->8333/tcp, 0.0.0.0:8889->8888/tcp, [::]:8889->8888/tcp
+lab2-v1-kafka-1           apache/kafka:3.8.0                     Up 5 minutes (healthy)   0.0.0.0:9095->9095/tcp, [::]:9095->9095/tcp
